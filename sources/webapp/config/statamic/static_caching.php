@@ -79,9 +79,7 @@ return [
 
         'class' => null,
 
-        'rules' => [
-            'all',
-        ],
+        'rules' => 'all',
 
     ],
 
