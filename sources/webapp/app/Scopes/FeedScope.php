@@ -8,6 +8,6 @@ class FeedScope extends Scope
 {
     public function apply($query, $values)
     {
-        $query->whereNotNull('content');
+        $query->where('blueprint', 'commentary');
     }
 }
