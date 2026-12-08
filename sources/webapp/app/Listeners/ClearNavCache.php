@@ -3,14 +3,20 @@
 namespace App\Listeners;
 
 use Illuminate\Support\Facades\Cache;
+use Statamic\Events\CollectionTreeSaved;
+use Statamic\Events\EntryDeleted;
 use Statamic\Events\EntrySaved;
 use Statamic\Facades\Site;
 
 class ClearNavCache
 {
-    public function handle(EntrySaved $event): void
+    public function handle(EntrySaved|EntryDeleted|CollectionTreeSaved $event): void
     {
-        if ($event->entry->collectionHandle() !== 'commentaries') {
+        $collection = $event instanceof CollectionTreeSaved
+            ? $event->tree->collection()->handle()
+            : $event->entry->collectionHandle();
+
+        if ($collection !== 'commentaries') {
             return;
         }
 
