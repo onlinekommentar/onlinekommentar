@@ -15,14 +15,6 @@ class UsersController extends Controller
 {
     public function show($locale, $usersType, $slug)
     {
-        // Create a unique cache key based on the request parameters
-        $cacheKey = "commentary_view:{$locale}:{$usersType}:{$slug}";
-
-        // Check if the view is already cached
-        if (config('app.env') !== 'local' && Cache::has($cacheKey)) {
-            return Cache::get($cacheKey);
-        }
-
         // ensure that a valid users view exists based on the supplied segment
         abort_if(! in_array($usersType, ['autoren', 'herausgeber']), 404);
 
@@ -32,6 +24,14 @@ class UsersController extends Controller
             ->first();
 
         abort_if(! $user, 404);
+
+        // Create a unique cache key based on the request parameters
+        $cacheKey = "commentary_view:{$locale}:{$usersType}:{$slug}:{$user->lastModified()->timestamp}:".Cache::get('nav-version', 0);
+
+        // Check if the view is already cached
+        if (config('app.env') !== 'local' && Cache::has($cacheKey)) {
+            return Cache::get($cacheKey);
+        }
 
         // get the commentaries authored by the user
         $authoredCommentaries = $this->_getCommentariesAssignedToUser($locale, $user, 'assigned_authors');
